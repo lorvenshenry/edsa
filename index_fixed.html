@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDSA – Eglise de Dieu de la Sainteté</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold:        #fabf50;
+  --gold-light:  #fdd086;
+  --gold-dark:   #d4a03a;
+  --gold-glow:   rgba(250,191,80,0.22);
+  --bg:          #FDFAF4;
+  --bg2:         #F4EFE4;
+  --surface:     #FFFFFF;
+  --surface2:    #F9F5EC;
+  --border:      rgba(250,191,80,0.18);
+  --text:        #1C1A14;
+  --text2:       #4A4535;
+  --text3:       #7A7260;
+  --nav-bg:      rgba(253,250,244,0.92);
+  --overlay-dark:#1C1A14;
+  --shadow:      0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg:   0 12px 48px rgba(0,0,0,0.14);
+  --radius:      14px;
+  --radius-sm:   8px;
+  --transition:  0.3s cubic-bezier(0.4,0,0.2,1);
+}
+[data-theme="dark"] {
+  --bg:          #12100A;
+  --bg2:         #1A1810;
+  --surface:     #201E16;
+  --surface2:    #2A2820;
+  --border:      rgba(250,191,80,0.22);
+  --text:        #F0EAD6;
+  --text2:       #C8BC9A;
+  --text3:       #8A8070;
+  --nav-bg:      rgba(18,16,10,0.94);
+  --overlay-dark:#0A0906;
+  --shadow:      0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg:   0 12px 48px rgba(0,0,0,0.55);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition: background var(--transition), color var(--transition);
+  overflow-x:hidden;
+}
+a { text-decoration:none; color:inherit; }
+img { max-width:100%; display:block; }
+button { cursor:pointer; border:none; background:none; font-family:inherit; }
+ul { list-style:none; }
+
+/* SPLASH */
+#splash {
+  position:fixed; inset:0; z-index:9999;
+  background:var(--bg);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:20px;
+  transition:opacity 0.8s ease, visibility 0.8s ease;
+}
+#splash.fade-out { opacity:0; visibility:hidden; pointer-events:none; }
+.splash-logo-main {
+  width:120px; height:120px; border-radius:50%; object-fit:cover;
+  animation: scaleIn 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  filter: drop-shadow(0 8px 32px var(--gold-glow));
+}
+.splash-fallback { display:flex; align-items:center; justify-content:center; }
+.splash-ring {
+  width:120px; height:120px; border-radius:50%;
+  border:3px solid var(--gold-light);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; animation: ringPulse 2s ease-in-out infinite;
+}
+.splash-ring::before {
+  content:''; position:absolute; inset:-10px; border-radius:50%;
+  border:2px solid var(--gold); opacity:0.4;
+  animation: ringExpand 2s ease-in-out infinite;
+}
+.splash-inner {
+  width:90px; height:90px; border-radius:50%;
+  background:linear-gradient(135deg, var(--gold), var(--gold-dark));
+  display:flex; align-items:center; justify-content:center;
+  animation: scaleIn 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  box-shadow: 0 8px 32px var(--gold-glow); overflow:hidden;
+}
+.splash-inner span {
+  font-family:'Cormorant Garamond',serif;
+  font-weight:700; font-size:1.6rem; color:#fff; letter-spacing:2px;
+}
+.splash-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem; font-weight:400;
+  color:var(--text3); letter-spacing:3px; text-transform:uppercase;
+  animation: fadeUp 0.8s 0.4s both;
+}
+.splash-bar {
+  width:160px; height:2px; background:var(--border);
+  border-radius:2px; overflow:hidden; animation: fadeUp 0.6s 0.6s both;
+}
+.splash-bar-fill {
+  height:100%; width:0%;
+  background:linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+  animation: barFill 1.8s 0.5s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+@keyframes ringPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+@keyframes ringExpand { 0%,100%{transform:scale(1);opacity:0.4} 50%{transform:scale(1.15);opacity:0.1} }
+@keyframes scaleIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes barFill { to{width:100%} }
+
+/* NAV */
+#navbar {
+  position:sticky; top:0; z-index:200;
+  background:var(--nav-bg); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border); padding:0 20px;
+  display:flex; align-items:center; justify-content:space-between;
+  height:64px; transition:background var(--transition);
+}
+.nav-brand { display:flex; align-items:center; gap:10px; }
+.nav-logo-img {
+  width:44px; height:44px; border-radius:50%; object-fit:cover;
+  border:2px solid var(--gold); box-shadow:0 2px 12px var(--gold-glow); flex-shrink:0;
+}
+.nav-logo-mark {
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif; font-size:.75rem;
+  font-weight:700; color:#fff; letter-spacing:1px;
+  box-shadow:0 2px 12px var(--gold-glow); flex-shrink:0;
+}
+.nav-brand-name {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.5rem; font-weight:700; color:var(--text); letter-spacing:1px;
+}
+.nav-controls { display:flex; align-items:center; gap:8px; }
+.lang-picker { position:relative; }
+.lang-btn {
+  display:flex; align-items:center; gap:6px;
+  padding:7px 12px; border-radius:var(--radius-sm);
+  border:1px solid var(--border); background:var(--surface);
+  color:var(--text2); font-size:.8rem; font-weight:500; transition:var(--transition);
+}
+.lang-btn:hover { border-color:var(--gold); color:var(--gold); }
+.lang-dropdown {
+  display:none; position:absolute; top:calc(100%+8px); right:0;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); overflow:hidden;
+  box-shadow:var(--shadow); min-width:130px; z-index:300;
+}
+.lang-dropdown.open { display:block; }
+.lang-option {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; font-size:.85rem;
+  color:var(--text2); cursor:pointer; transition:.2s;
+}
+.lang-option:hover { background:var(--bg2); color:var(--gold); }
+.lang-option.active { color:var(--gold); font-weight:600; }
+.theme-btn {
+  width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--border); background:var(--surface);
+  font-size:1rem; transition:var(--transition);
+}
+.theme-btn:hover { border-color:var(--gold); transform:rotate(20deg); }
+.hamburger {
+  width:40px; height:40px; border-radius:var(--radius-sm);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:5px; border:1px solid var(--border); background:var(--surface); transition:var(--transition);
+}
+.hamburger span {
+  display:block; height:1.5px; background:var(--text); border-radius:2px; transition:var(--transition);
+}
+.hamburger span:nth-child(1) { width:18px; }
+.hamburger span:nth-child(2) { width:14px; }
+.hamburger span:nth-child(3) { width:18px; }
+.hamburger.open span:nth-child(1) { transform:translateY(6.5px) rotate(45deg); width:18px; }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform:translateY(-6.5px) rotate(-45deg); width:18px; }
+
+/* DRAWER */
+.drawer { position:fixed; inset:0; z-index:150; pointer-events:none; visibility:hidden; }
+.drawer.open { pointer-events:all; visibility:visible; }
+.drawer-backdrop {
+  position:absolute; inset:0; background:rgba(0,0,0,0.5); opacity:0; transition:opacity 0.35s;
+}
+.drawer.open .drawer-backdrop { opacity:1; }
+.drawer-panel {
+  position:absolute; top:0; right:-100%; bottom:0;
+  width:min(300px,90vw); background:var(--surface); padding:80px 28px 40px;
+  display:flex; flex-direction:column; gap:0;
+  box-shadow:var(--shadow-lg);
+  transition:right 0.35s cubic-bezier(0.4,0,0.2,1); overflow-y:auto;
+}
+.drawer.open .drawer-panel { right:0; }
+.drawer-panel a {
+  display:block; padding:16px 0; font-size:1rem; color:var(--text2);
+  border-bottom:1px solid var(--border); font-weight:500; transition:.2s;
+}
+.drawer-panel a:hover { color:var(--gold); padding-left:8px; }
+.drawer-donate {
+  margin-top:24px; display:block; text-align:center;
+  background:var(--gold); color:#fff;
+  padding:14px; border-radius:var(--radius); font-weight:700; transition:.2s;
+}
+.drawer-donate:hover { background:var(--gold-dark); }
+
+/* HERO */
+#hero {
+  min-height:100svh;
+  background:
+    linear-gradient(160deg, rgba(12,10,6,0.75) 0%, rgba(12,10,6,0.5) 50%, rgba(250,191,80,0.2) 100%),
+    url('Gemini_Generated_Image_e0ja50e0ja50e0ja.png') center/cover no-repeat;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:100px 24px 60px;
+  color:#fff; position:relative;
+}
+#hero::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at center, transparent 0%, rgba(12,10,6,0.4) 100%);
+  pointer-events:none;
+}
+#hero::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:80px;
+  background:linear-gradient(to bottom, transparent, var(--bg)); pointer-events:none;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(250,191,80,0.25); border:1px solid rgba(250,191,80,0.5);
+  backdrop-filter:blur(8px); padding:6px 16px; border-radius:100px;
+  font-size:.8rem; letter-spacing:2px; text-transform:uppercase;
+  margin-bottom:24px; color:var(--gold-light); animation:fadeUp 0.8s 0.2s both;
+}
+#hero h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.4rem,9vw,5rem); font-weight:700;
+  line-height:1.1; margin-bottom:8px; animation:fadeUp 0.8s 0.35s both;
+}
+#hero h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.2rem,4vw,2rem); font-weight:400;
+  color:var(--gold-light); margin-bottom:20px; animation:fadeUp 0.8s 0.5s both;
+}
+.hero-meta {
+  display:flex; flex-direction:column; gap:4px; margin-bottom:36px;
+  animation:fadeUp 0.8s 0.65s both;
+}
+.hero-meta p { font-size:.9rem; opacity:.85; }
+.hero-meta em { font-style:italic; opacity:.65; font-size:.85rem; }
+.hero-ctas {
+  display:flex; flex-direction:column; gap:12px;
+  width:100%; max-width:300px; animation:fadeUp 0.8s 0.8s both;
+}
+.btn-hero-primary {
+  padding:15px 24px; border-radius:var(--radius);
+  border:2px solid #fff; color:#fff;
+  font-weight:700; font-size:.95rem; transition:var(--transition); text-align:center;
+}
+.btn-hero-primary:hover { background:#fff; color:var(--gold-dark); }
+.btn-hero-secondary {
+  padding:15px 24px; border-radius:var(--radius);
+  background:rgba(250,191,80,0.25); border:2px solid var(--gold-light);
+  color:#fff; font-weight:700; font-size:.95rem;
+  transition:var(--transition); text-align:center; backdrop-filter:blur(8px);
+}
+.btn-hero-secondary:hover { background:var(--gold); border-color:var(--gold); }
+.scroll-hint {
+  position:absolute; bottom:100px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  animation:fadeUp 0.8s 1.2s both;
+}
+.scroll-arrow {
+  width:24px; height:24px;
+  border-bottom:2px solid rgba(255,255,255,0.5);
+  border-right:2px solid rgba(255,255,255,0.5);
+  transform:rotate(45deg); animation:bounce 1.6s infinite;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0) rotate(45deg)} 50%{transform:translateY(6px) rotate(45deg)} }
+
+/* SHARED */
+section { padding:80px 20px; }
+.container { max-width:720px; margin:0 auto; }
+.section-label {
+  display:inline-block; font-size:.7rem; letter-spacing:3px; text-transform:uppercase;
+  color:var(--gold); font-weight:600; margin-bottom:12px;
+}
+.section-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.8rem,5vw,2.8rem); font-weight:700;
+  line-height:1.2; margin-bottom:14px; color:var(--text);
+}
+.section-sub { color:var(--text3); line-height:1.75; font-size:.95rem; margin-bottom:40px; }
+.text-center { text-align:center; }
+.gold-divider {
+  width:48px; height:3px;
+  background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));
+  border-radius:3px; margin:0 auto 40px;
+}
+
+/* ABOUT */
+#about { background:var(--bg); }
+.belief-cards { display:flex; flex-direction:column; gap:16px; }
+.belief-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:28px;
+  display:flex; gap:20px; align-items:flex-start;
+  box-shadow:var(--shadow); transition:transform var(--transition), box-shadow var(--transition);
+}
+.belief-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+.belief-icon {
+  width:52px; height:52px; flex-shrink:0; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; box-shadow:0 4px 16px var(--gold-glow);
+}
+.belief-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.3rem; margin-bottom:8px; }
+.belief-card p { color:var(--text3); line-height:1.75; font-size:.9rem; }
+.week-msg {
+  margin-top:24px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  border-radius:var(--radius); padding:32px; color:#fff; position:relative; overflow:hidden;
+}
+.week-msg::before {
+  content:'"'; position:absolute; top:-20px; left:10px;
+  font-family:'Cormorant Garamond',serif; font-size:10rem; opacity:.1; line-height:1; color:#fff;
+}
+.week-msg h3 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; margin-bottom:14px; }
+.week-msg p { line-height:1.8; font-size:.95rem; opacity:.95; }
+.week-msg em { opacity:.7; font-size:.85rem; }
+
+/* PROGRAMS */
+#programs { background:var(--bg2); }
+.programs-grid { display:flex; flex-direction:column; gap:14px; }
+.program-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:24px;
+  display:flex; gap:18px; align-items:flex-start;
+  box-shadow:var(--shadow); transition:var(--transition);
+}
+.program-card:hover { transform:translateX(4px); border-color:var(--gold); }
+.prog-icon {
+  width:48px; height:48px; flex-shrink:0; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+  box-shadow:0 4px 16px var(--gold-glow);
+}
+.program-card h3 { font-size:1rem; font-weight:700; margin-bottom:6px; }
+.program-card p { color:var(--text3); font-size:.88rem; line-height:1.6; }
+
+/* LIBRARY */
+#library { background:var(--bg); }
+.books-grid { display:flex; flex-direction:column; gap:24px; }
+.book-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+  box-shadow:var(--shadow); transition:var(--transition); display:flex; flex-direction:column;
+}
+.book-card:hover { box-shadow:var(--shadow-lg); transform:translateY(-4px); }
+.book-cover {
+  position:relative; overflow:hidden;
+  background:linear-gradient(135deg,var(--bg2),var(--surface2));
+  padding:32px 24px; display:flex; align-items:center; justify-content:center; min-height:220px;
+}
+.book-cover img {
+  width:140px; height:200px; object-fit:cover; border-radius:4px;
+  box-shadow: 8px 8px 24px rgba(0,0,0,0.35), -2px 0 8px rgba(0,0,0,0.15);
+  transform:perspective(600px) rotateY(-8deg); transition:transform var(--transition);
+}
+.book-card:hover .book-cover img { transform:perspective(600px) rotateY(0deg) scale(1.04); }
+.book-cover-badge {
+  position:absolute; top:16px; right:16px;
+  background:var(--gold); color:#fff;
+  font-size:.65rem; font-weight:700; letter-spacing:1px;
+  text-transform:uppercase; padding:5px 10px; border-radius:100px;
+}
+.book-info { padding:28px; flex:1; display:flex; flex-direction:column; gap:12px; }
+.book-info h3 { font-family:'Cormorant Garamond',serif; font-size:1.35rem; font-weight:700; line-height:1.3; }
+.book-info p { color:var(--text3); font-size:.9rem; line-height:1.7; flex:1; }
+.btn-book {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:13px 20px; border-radius:var(--radius-sm);
+  background:var(--gold); color:#fff; font-weight:700; font-size:.9rem;
+  transition:var(--transition); margin-top:4px;
+}
+.btn-book:hover { background:var(--gold-dark); transform:translateY(-1px); }
+.btn-book svg { width:16px; height:16px; }
+
+/* VISIT */
+#visit { background:linear-gradient(160deg,var(--gold-dark) 0%,var(--gold) 100%); color:#fff; }
+#visit .section-title { color:#fff; }
+#visit .section-label { color:rgba(255,255,255,0.7); }
+.visit-grid { display:flex; flex-direction:column; gap:20px; }
+.visit-card {
+  background:rgba(255,255,255,0.15); backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.25); border-radius:var(--radius); padding:28px;
+}
+.visit-card h3 { display:flex; align-items:center; gap:10px; font-size:1.1rem; font-weight:700; margin-bottom:20px; }
+.hour-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:11px 0; border-bottom:1px solid rgba(255,255,255,0.2); font-size:.88rem; gap:12px;
+}
+.hour-row:last-child { border-bottom:none; }
+.hour-time { font-weight:700; white-space:nowrap; color:rgba(255,255,255,0.9); }
+.hour-label { opacity:.85; }
+.map-embed { border-radius:10px; overflow:hidden; margin-top:18px; height:200px; border:2px solid rgba(255,255,255,0.3); }
+.map-embed iframe { width:100%; height:100%; border:none; }
+.visit-info p { font-size:.88rem; margin-bottom:6px; opacity:.9; }
+
+/* GALLERY */
+#gallery { background:var(--bg2); }
+.gallery-mosaic {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:28px;
+}
+.gallery-item {
+  border-radius:var(--radius-sm); overflow:hidden;
+  background:var(--surface2); aspect-ratio:4/3; position:relative; cursor:pointer;
+}
+.gallery-item:nth-child(1) { grid-row:span 2; aspect-ratio:auto; }
+.gallery-item img {
+  width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease;
+}
+.gallery-item:hover img { transform:scale(1.06); }
+.gallery-item-overlay {
+  position:absolute; inset:0; background:rgba(0,0,0,0);
+  display:flex; align-items:center; justify-content:center;
+  transition:background 0.3s;
+}
+.gallery-item:hover .gallery-item-overlay { background:rgba(0,0,0,0.3); }
+.gallery-overlay-icon {
+  color:#fff; font-size:2rem; opacity:0; transition:opacity 0.3s; transform:scale(0.8); transition:all 0.3s;
+}
+.gallery-item:hover .gallery-overlay-icon { opacity:1; transform:scale(1); }
+.gallery-placeholder {
+  width:100%; height:100%; display:flex; align-items:center;
+  justify-content:center; color:var(--text3); font-size:.75rem; background:var(--surface2);
+}
+
+/* (lightbox e galeria completa estão em galeria.html) */
+
+/* VIDEOS */
+#videos { background:var(--bg); }
+.videos-list { display:flex; flex-direction:column; gap:20px; }
+.video-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); transition:var(--transition);
+}
+.video-card:hover { box-shadow:var(--shadow-lg); }
+.video-embed { width:100%; aspect-ratio:16/9; background:var(--overlay-dark); position:relative; }
+.video-embed iframe { width:100%; height:100%; border:none; }
+.video-meta { padding:18px 20px; }
+.video-meta h4 { font-weight:600; font-size:.9rem; line-height:1.5; color:var(--text); }
+.video-meta span { font-size:.78rem; color:var(--gold); font-weight:600; margin-top:4px; display:block; }
+
+/* PRAYER */
+#prayer { background:var(--bg); }
+.prayer-verse-box {
+  background:var(--surface2); border-left:3px solid var(--gold);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:20px 24px; margin-bottom:32px;
+  font-style:italic; color:var(--text2); font-size:.92rem; line-height:1.75;
+}
+.form-wrap {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:28px; box-shadow:var(--shadow);
+}
+.form-field { margin-bottom:20px; }
+.form-field label { display:block; font-weight:600; margin-bottom:8px; font-size:.88rem; color:var(--text2); }
+.form-field input, .form-field textarea {
+  width:100%; padding:13px 16px; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:.92rem;
+  transition:var(--transition); resize:vertical;
+}
+.form-field input:focus, .form-field textarea:focus {
+  outline:none; border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-glow);
+}
+.btn-submit {
+  width:100%; padding:15px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  color:#fff; border-radius:var(--radius-sm);
+  font-weight:700; font-size:.95rem; font-family:'DM Sans',sans-serif;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:var(--transition); box-shadow:0 4px 16px var(--gold-glow);
+}
+.btn-submit:hover { opacity:.9; transform:translateY(-1px); box-shadow:0 8px 24px var(--gold-glow); }
+
+/* CONTACT */
+#contact { background:var(--bg2); }
+.wa-cta {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  background:#25D366; color:#fff;
+  padding:16px 24px; border-radius:var(--radius);
+  font-weight:700; font-size:.95rem; margin-top:20px;
+  transition:var(--transition); box-shadow:0 4px 20px rgba(37,211,102,0.3);
+}
+.wa-cta:hover { background:#1db954; transform:translateY(-2px); }
+.wa-icon { font-size:1.3rem; }
+
+/* DONATE */
+#donate {
+  background:linear-gradient(160deg,#1C1A14 0%,#2A2410 100%);
+  color:#fff; position:relative; overflow:hidden;
+}
+#donate::before {
+  content:''; position:absolute; top:-50%; left:-20%;
+  width:600px; height:600px; border-radius:50%;
+  background:radial-gradient(circle,rgba(250,191,80,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+#donate .section-title { color:#fff; }
+#donate .section-label { color:var(--gold-light); }
+#donate .section-sub { color:rgba(255,255,255,0.65); }
+.donate-details {
+  background:rgba(250,191,80,0.12); border:1px solid rgba(250,191,80,0.3);
+  border-radius:var(--radius); padding:28px; margin-bottom:24px;
+}
+.donate-details h3 {
+  font-family:'Cormorant Garamond',serif; text-align:center; font-size:1.3rem; margin-bottom:20px; color:#fff;
+}
+.donate-row {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  padding:12px 0; border-bottom:1px solid rgba(250,191,80,0.2); font-size:.88rem; gap:16px;
+}
+.donate-row:last-child { border-bottom:none; }
+.donate-row .lbl { color:rgba(255,255,255,0.6); min-width:100px; flex-shrink:0; }
+.donate-row .val { color:#fff; font-weight:600; text-align:right; }
+.qr-box {
+  background:var(--surface); border-radius:var(--radius); padding:28px; text-align:center; max-width:280px; margin:0 auto;
+}
+.qr-box p { color:var(--text); font-weight:700; margin-bottom:14px; }
+.qr-img {
+  width:160px; height:160px; margin:0 auto;
+  border:3px solid var(--gold); border-radius:var(--radius-sm);
+  background:var(--bg2); display:flex; align-items:center; justify-content:center;
+  font-size:.75rem; color:var(--text3); overflow:hidden;
+}
+.qr-img img { width:100%; height:100%; object-fit:contain; }
+.qr-note { margin-top:10px; font-size:.78rem; color:var(--text3); }
+
+/* FOOTER */
+footer { background:var(--overlay-dark); color:rgba(255,255,255,0.6); padding:52px 20px 28px; }
+.footer-inner { max-width:720px; margin:0 auto; }
+.footer-brand { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.footer-brand-mark {
+  width:48px; height:48px; border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif; font-size:.75rem; font-weight:700; color:#fff; letter-spacing:1px;
+}
+.footer-brand span { font-family:'Cormorant Garamond',serif; font-size:1.3rem; color:#fff; font-weight:700; }
+.footer-desc { font-size:.85rem; line-height:1.75; margin-bottom:36px; }
+.footer-cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:36px; }
+.footer-col h4 { color:#fff; font-size:.85rem; font-weight:700; margin-bottom:14px; letter-spacing:1px; text-transform:uppercase; }
+.footer-col a { display:block; font-size:.85rem; margin-bottom:10px; transition:.2s; }
+.footer-col a:hover { color:var(--gold-light); }
+.footer-bottom { padding-top:24px; border-top:1px solid rgba(255,255,255,0.08); text-align:center; font-size:.78rem; }
+
+/* WhatsApp floating */
+.wa-float {
+  position:fixed; bottom:24px; right:20px; z-index:90;
+  background:#25D366; color:#fff;
+  width:52px; height:52px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.5rem; box-shadow:0 4px 20px rgba(37,211,102,0.4); transition:var(--transition);
+}
+.wa-float:hover { transform:scale(1.1); box-shadow:0 8px 32px rgba(37,211,102,0.5); }
+
+/* SCROLL REVEAL */
+.reveal { opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:none; }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--surface); color:var(--text); border:1px solid var(--border);
+  padding:12px 22px; border-radius:100px; font-size:.85rem; font-weight:500;
+  box-shadow:var(--shadow-lg); opacity:0; transition:.3s; z-index:999;
+  pointer-events:none; white-space:nowrap;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <img src="logo.png" alt="EDSA" class="splash-logo-main"
+    onerror="this.style.display='none';document.querySelector('.splash-fallback').style.display='flex';">
+  <div class="splash-fallback" style="display:none;">
+    <div class="splash-ring">
+      <div class="splash-inner"><span>EDSA</span></div>
+    </div>
+  </div>
+  <p class="splash-name">Eglise de Dieu de la Sainteté</p>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<header id="navbar">
+  <a class="nav-brand" href="#hero">
+    <img src="logo.png" alt="EDSA" class="nav-logo-img"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <div class="nav-logo-mark" style="display:none;">EDSA</div>
+    <span class="nav-brand-name">EDSA</span>
+  </a>
+  <div class="nav-controls">
+    <div class="lang-picker" id="langPicker">
+      <button class="lang-btn" onclick="toggleLang()" id="langBtn">
+        <span id="langFlag"></span>
+        <span id="langCode">PT</span>
+        <span>▾</span>
+      </button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('fr')">🇫🇷 Français</div>
+        <div class="lang-option" onclick="setLang('pt')">🇧🇷 Português</div>
+        <div class="lang-option" onclick="setLang('en')">🇺🇸 English</div>
+        <div class="lang-option" onclick="setLang('ht')">🇭🇹 Kreyòl</div>
+      </div>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Alternar tema">🌙</button>
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-backdrop" onclick="toggleDrawer()"></div>
+  <div class="drawer-panel">
+    <a href="#hero" onclick="closeDrawer()" data-i18n="nav.home">Início</a>
+    <a href="#about" onclick="closeDrawer()" data-i18n="nav.about">Sobre nós</a>
+    <a href="#programs" onclick="closeDrawer()" data-i18n="nav.programs">Programas</a>
+    <a href="#library" onclick="closeDrawer()" data-i18n="nav.library">Biblioteca</a>
+    <a href="#visit" onclick="closeDrawer()" data-i18n="nav.visit">Visitar</a>
+    <a href="#gallery" onclick="closeDrawer()" data-i18n="nav.gallery">Galeria</a>
+    <a href="#videos" onclick="closeDrawer()" data-i18n="nav.videos">Vídeos</a>
+    <a href="#prayer" onclick="closeDrawer()" data-i18n="nav.prayer">Oração</a>
+    <a href="#contact" onclick="closeDrawer()" data-i18n="nav.contact">Contato</a>
+    <a class="drawer-donate" href="#donate" onclick="closeDrawer()" data-i18n="nav.donate">Fazer uma oferta</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">✦ Fundada em 2019 · Itajaí, SC</div>
+  <h1 data-i18n="hero.title">Bienvenue à EDSA</h1>
+  <h2>Eglise de Dieu de la Sainteté</h2>
+  <div class="hero-meta">
+    <p data-i18n="hero.sub">É a presença de Deus que transforma.</p>
+    <em>Pasteur fundador Jean Sony Doupont</em>
+  </div>
+  <div class="hero-ctas">
+    <a href="#visit" class="btn-hero-primary" data-i18n="hero.cta1">Venez nous rendre visite</a>
+    <a href="#contact" class="btn-hero-secondary" data-i18n="hero.cta2">Contactez-nous</a>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <span class="section-label" data-i18n="about.label">Nossa Igreja</span>
+    <h2 class="section-title" data-i18n="about.title">À propos de notre église</h2>
+    <div class="gold-divider"></div>
+    <div class="belief-cards">
+      <div class="belief-card reveal">
+        <div class="belief-icon">❤️</div>
+        <div>
+          <h3 data-i18n="about.mission.title">Missão</h3>
+          <p data-i18n="about.mission.text">Amener toutes les personnes, de toutes les nations, à reconnaitre Jésus Christ como o Salvador do mundo.</p>
+        </div>
+      </div>
+      <div class="belief-card reveal">
+        <div class="belief-icon">🎯</div>
+        <div>
+          <h3 data-i18n="about.vision.title">Visão</h3>
+          <p data-i18n="about.vision.text">Apresentar Cristo em toda a sua força. Pregar o evangelho em todas as circunstâncias, implantar igrejas em todo o mundo.</p>
+        </div>
+      </div>
+      <div class="belief-card reveal">
+        <div class="belief-icon">💡</div>
+        <div>
+          <h3 data-i18n="about.baptism.title">Batismo</h3>
+          <p data-i18n="about.baptism.text">Nous croyons au baptême par imersão na água et au baptême du Saint-Esprit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="week-msg reveal">
+      <h3 data-i18n="about.weekmsg.title">Mensagem da Semana</h3>
+      <p data-i18n="about.weekmsg.text">Nesta nova semana, souvenez-vous que Dieu n'abandonne jamais ceux qui mettent leur confiance en Lui.</p>
+      <em>— Salmo 37:5</em>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="container">
+    <span class="section-label" data-i18n="programs.label">Comunidade</span>
+    <h2 class="section-title" data-i18n="programs.title">Nossos Programas</h2>
+    <p class="section-sub" data-i18n="programs.sub">Descubra os grupos de conexão, grandiosidade e serviço em nossa igreja.</p>
+    <div class="programs-grid">
+      <div class="program-card reveal">
+        <div class="prog-icon">❤️</div>
+        <div>
+          <h3 data-i18n="prog.youth">Jeune dévoués</h3>
+          <p data-i18n="prog.youth.text">Un groupe de jeunes fidèles à la parole de Dieu et aux Écritures, en quête de croissance spirituelle.</p>
+        </div>
+      </div>
+      <div class="program-card reveal">
+        <div class="prog-icon">📢</div>
+        <div>
+          <h3 data-i18n="prog.evang">Departamento de Evangelização</h3>
+          <p data-i18n="prog.evang.text">Former et équiper les croyants pour difusor l'Evangile au sein de l'Église.</p>
+        </div>
+      </div>
+      <div class="program-card reveal">
+        <div class="prog-icon">👥</div>
+        <div>
+          <h3 data-i18n="prog.ladies">Grupo de Damas</h3>
+          <p data-i18n="prog.ladies.text">As damas da igreja reunidas e unidas pela sua voz para adorar o Senhor.</p>
+        </div>
+      </div>
+      <div class="program-card reveal">
+        <div class="prog-icon">🏠</div>
+        <div>
+          <h3 data-i18n="prog.sponsors">Patrocinadores da Igreja</h3>
+          <p data-i18n="prog.sponsors.text">Um grupo de pessoas recrutadas para financiar e sustentar a Igreja.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="library">
+  <div class="container">
+    <span class="section-label" data-i18n="library.label">Recursos</span>
+    <h2 class="section-title" data-i18n="library.title">Biblioteca EDSA</h2>
+    <p class="section-sub" data-i18n="library.sub">Livros e e-books para edificar sua fé e fortalecer seu ministério.</p>
+    <div class="books-grid">
+      <div class="book-card reveal">
+        <div class="book-cover">
+          <span class="book-cover-badge">E-Book</span>
+          <img src="livrotela.png" alt="Como Resolver o Vício em Telas do Seu Filho"
+            onerror="this.parentElement.innerHTML='<div style=\'width:140px;height:200px;background:linear-gradient(135deg,#fabf50,#d4a03a);border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;text-align:center;padding:12px;font-weight:700;\'>Como Resolver o Vício em Telas do Seu Filho</div>'">
+        </div>
+        <div class="book-info">
+          <h3 data-i18n="book1.title">Como Resolver o Vício em Telas do Seu Filho</h3>
+          <p data-i18n="book1.desc">Um guia prático e baseado em princípios bíblicos para ajudar pais a restaurar equilíbrio, limites saudáveis e conexão familiar no mundo digital.</p>
+          <a href="https://pay.hotmart.com/H104275249C?bid=1779497999944" class="btn-book" target="_blank" data-i18n="book.cta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            Adquirir e-Book
+          </a>
+          <a href="ebooktelas.html" class="btn-book" style="background:transparent;border:1.5px solid var(--gold);color:var(--gold);margin-top:10px;" target="_blank">
+            Ver Página de Venda
+          </a>
+        </div>
+      </div>
+      <div class="book-card reveal">
+        <div class="book-cover">
+          <span class="book-cover-badge">Livro</span>
+          <img src="livro.png" alt="5 Desafios de um Líder Cristão no Ministério"
+            onerror="this.parentElement.innerHTML='<div style=\'width:140px;height:200px;background:linear-gradient(135deg,#d4a03a,#fabf50);border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;text-align:center;padding:12px;font-weight:700;\'>5 Desafios de um Líder Cristão no Ministério</div>'">
+        </div>
+        <div class="book-info">
+          <h3 data-i18n="book2.title">5 Desafios de um Líder Cristão no Ministério</h3>
+          <p data-i18n="book2.desc">Uma obra essencial para líderes que desejam crescer, perseverar e servir com excelência no ministério.</p>
+          <a href="https://pay.hotmart.com/Y103793428R" class="btn-book" target="_blank" data-i18n="book.cta2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            Adquirir Livro
+          </a>
+          <a href="ebook5desafios.html" class="btn-book" style="background:transparent;border:1.5px solid var(--gold);color:var(--gold);margin-top:10px;" target="_blank">
+            Ver Página de Venda
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit">
+  <div class="container">
+    <span class="section-label" data-i18n="visit.label">Venha nos visitar</span>
+    <h2 class="section-title" data-i18n="visit.title">Venez nous rendre visite</h2>
+    <p class="section-sub" data-i18n="visit.sub" style="color:rgba(255,255,255,0.75)">Você é bem-vindo em todos os nossos cultos e atividades.</p>
+    <div class="visit-grid">
+      <div class="visit-card reveal">
+        <h3><span data-i18n="visit.hours">Horários de Serviço</span></h3>
+        <div class="hour-row"><span class="hour-label" data-i18n="visit.h1">Culte du Dimanche matin</span><span class="hour-time">08:30 – 11:30</span></div>
+        <div class="hour-row"><span class="hour-label" data-i18n="visit.h2">École du Dimanche</span><span class="hour-time">06:45 – 08:30</span></div>
+        <div class="hour-row"><span class="hour-label" data-i18n="visit.h3">Serviço de prière (Lundi)</span><span class="hour-time">19:00 – 21:00</span></div>
+        <div class="hour-row"><span class="hour-label" data-i18n="visit.h4">Étude biblique (Mercredi)</span><span class="hour-time">19:00 – 21:00</span></div>
+        <div class="hour-row"><span class="hour-label" data-i18n="visit.h5">Véu de noite (Sexta)</span><span class="hour-time">19:00 – 23:00</span></div>
+        <div class="hour-row"><span class="hour-label" data-i18n="visit.h6">Grupo de jovens (Samdi)</span><span class="hour-time">08:00</span></div>
+      </div>
+      <div class="visit-card reveal">
+        <h3><span data-i18n="visit.location">Nossa Localização</span></h3>
+        <div class="visit-info">
+          <p><strong>Igreja de Deus de la Sainteté</strong></p>
+          <p>Rua Augusto Friorenzano Junior, 706</p>
+          <p>Itajaí – SC, Cidade Nova – 88308-410</p>
+          <p style="margin-top:10px;">📞 +55 47 9 9617-5406</p>
+          <p>✉️ edsablog@gmail.com</p>
+        </div>
+        <div class="map-embed">
+          <iframe src="https://maps.google.com/maps?q=Rua+Augusto+Friorenzano+Junior+706+Itajai+SC+Brazil&output=embed" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="container">
+    <span class="section-label" data-i18n="gallery.label">Momentos</span>
+    <h2 class="section-title" data-i18n="gallery.title">Galeria de Fotos</h2>
+    <p class="section-sub" data-i18n="gallery.sub">Momentos capturados no culto e nos serviços de adoração.</p>
+
+    <!-- 4 primeiras fotos da pasta foto/ -->
+    <div class="gallery-mosaic reveal" id="galleryPreview">
+      <!-- Preenchido via JS com as 4 primeiras imagens de foto/ -->
+    </div>
+
+    <a href="galeria.html" target="_blank" class="btn-book" style="max-width:260px;margin:0 auto;" data-i18n="gallery.cta">
+      📷 Ver galeria completa
+    </a>
+  </div>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos">
+  <div class="container">
+    <span class="section-label" data-i18n="videos.label">EDSA TV</span>
+    <h2 class="section-title" data-i18n="videos.title">Regardez nos vidéos</h2>
+    <p class="section-sub" data-i18n="videos.sub">Descubra o espírito de nossos serviços de culto.</p>
+    <div class="videos-list">
+      <div class="video-card reveal">
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/cFhSa-8bqcc" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="video-meta">
+          <span>EDSA TV</span>
+          <h4>CULTE D´ADORATION ET DE LOUANGE | DIMANCHE 22 MARS 2026 | PASTEUR JEAN SONY DUPONT</h4>
+        </div>
+      </div>
+      <div class="video-card reveal">
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/wAbVBTE9gz8" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="video-meta">
+          <span>EDSA TV</span>
+          <h4>LA NÉCESSITÉ D'ÊTRE UN INTERCESSEUR | PASTEUR JEAN SONY DUPONT</h4>
+        </div>
+      </div>
+      <div class="video-card reveal">
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/yZ8oFcu2ZSo" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="video-meta">
+          <span>EDSA TV</span>
+          <h4>La foi violente | Jour-6 | Pasteur Jean Sony Dupont</h4>
+        </div>
+      </div>
+    </div>
+    <a href="https://youtube.com/@EDSATV" target="_blank" class="btn-book" style="max-width:260px;margin:24px auto 0;" data-i18n="videos.cta">
+      ▶ Ver mais vídeos
+    </a>
+  </div>
+</section>
+
+<!-- PRAYER -->
+<section id="prayer">
+  <div class="container">
+    <span class="section-label" data-i18n="prayer.label">Oração</span>
+    <h2 class="section-title" data-i18n="prayer.title">Demande de prière</h2>
+    <div class="prayer-verse-box" data-i18n="prayer.verse">
+      "Quand je crie, réponds-moi, Dieu de ma Justice! Quand je suis dans la détresse, sauve-moi! Aie pitié de moi, écoute ma prière!" – Salmo 4:1
+    </div>
+    <div class="form-wrap reveal">
+      <div class="form-field">
+        <label><span data-i18n="prayer.name">Prénom</span> <span style="color:var(--gold)">*</span></label>
+        <input type="text" id="prayerName" placeholder="Votre prénom">
+      </div>
+      <div class="form-field">
+        <label><span data-i18n="prayer.request">Demande de prière</span> <span style="color:var(--gold)">*</span></label>
+        <textarea rows="5" id="prayerMsg" placeholder="Compartilhe sua demanda de oração..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitForm('prayer')">
+        🙏 <span data-i18n="prayer.submit">Soumettre la demande</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <span class="section-label" data-i18n="contact.label">Fale conosco</span>
+    <h2 class="section-title" data-i18n="contact.title">Entrar em Contato</h2>
+    <p class="section-sub" data-i18n="contact.sub">Nous aimerions vous entender! Contate-nos com perguntas ou para saber mais sobre nossa igreja.</p>
+    <div class="form-wrap reveal">
+      <div class="form-field">
+        <label><span data-i18n="contact.name">Prenome</span> <span style="color:var(--gold)">*</span></label>
+        <input type="text" id="contactName" placeholder="Seu nome">
+      </div>
+      <div class="form-field">
+        <label><span data-i18n="contact.msg">Mensagem</span> <span style="color:var(--gold)">*</span></label>
+        <textarea rows="5" id="contactMsg" placeholder="Sua mensagem..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitForm('contact')">
+        ✉️ <span data-i18n="contact.submit">Enviar mensagem</span>
+      </button>
+    </div>
+    <a href="https://wa.me/5547996478300" target="_blank" class="wa-cta">
+      <span class="wa-icon">💬</span>
+      <span data-i18n="contact.wa">Entre em contato pelo WhatsApp</span>
+    </a>
+  </div>
+</section>
+
+<!-- DONATE -->
+<section id="donate">
+  <div class="container">
+    <span class="section-label" data-i18n="donate.label">Apoie</span>
+    <h2 class="section-title text-center" data-i18n="donate.title">Soutenez notre mission</h2>
+    <p class="section-sub text-center" data-i18n="donate.sub">Vocês nos ajudam a cumprir nossa missão. Chaque contribution compte.</p>
+    <div class="donate-details reveal">
+      <h3 data-i18n="donate.details">Detalhes de Pagamento</h3>
+      <div class="donate-row"><span class="lbl">PayPal:</span><span class="val">edsa700@gmail.com</span></div>
+      <div class="donate-row"><span class="lbl">MoneyGram:</span><span class="val">+55 47 9 9647-8300</span></div>
+      <div class="donate-row"><span class="lbl">Western Union:</span><span class="val">+55 47 9 9647-8300</span></div>
+      <div class="donate-row"><span class="lbl">PIX (CNPJ):</span><span class="val">40.194.496/0001-04</span></div>
+      <div class="donate-row"><span class="lbl">Razão Social:</span><span class="val">Igreja de Deus da Santidade</span></div>
+      <div class="donate-row"><span class="lbl">Banco:</span><span class="val">Viacredi – Cooperativa do Vale do Itajaí</span></div>
+    </div>
+    <div class="qr-box reveal">
+      <p data-i18n="donate.scan">Escaneie o QR Code para PIX</p>
+      <div class="qr-img">
+        <img src="qrcode.png" alt="QR Code PIX"
+          onerror="this.parentElement.innerHTML='<span style=\'font-size:.7rem;color:#999\'>QR Code PIX<br>(inserir imagem)</span>'">
+      </div>
+      <p class="qr-note" data-i18n="donate.note">Abra seu app bancário e escaneie para finalizar.</p>
+      <p class="qr-note" style="margin-top:6px;" data-i18n="donate.thanks">Merci pour votre générosité.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-brand-mark">EDSA</div>
+      <span>Igreja de Deus de la Sainteté</span>
+    </div>
+    <p class="footer-desc">Une communauté de croyants haïtiens, cultivant l'Évangile, unis par la foi en Jésus-Christ. Fundada em 2019 em Itajaí, SC, Brasil.</p>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4 data-i18n="footer.links">Ligações Rápidas</h4>
+        <a href="#about" data-i18n="nav.about">Sobre nós</a>
+        <a href="#programs" data-i18n="nav.programs">Programas</a>
+        <a href="#library" data-i18n="nav.library">Biblioteca</a>
+        <a href="#visit" data-i18n="nav.visit">Visitar</a>
+        <a href="#contact" data-i18n="nav.contact">Contato</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer.follow">Siga-nos</h4>
+        <a href="#" target="_blank">Facebook</a>
+        <a href="https://youtube.com/@EDSATV" target="_blank">YouTube – EDSA TV</a>
+        <a href="#" target="_blank">Instagram</a>
+        <a href="mailto:edsablog@gmail.com">edsablog@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 EDSA – Eglise de Dieu de la Sainteté · Itajaí, SC, Brasil</div>
+  </div>
+</footer>
+
+<!-- WhatsApp float -->
+<a href="https://wa.me/5547996478300" class="wa-float" target="_blank" title="WhatsApp">💬</a>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─── SPLASH ─── */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('fade-out');
+    setTimeout(initReveal, 900);
+  }, 2400);
+});
+
+/* ─── THEME ─── */
+let darkMode = false;
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = darkMode ? '☀️' : '🌙';
+  localStorage.setItem('edsa-theme', darkMode ? 'dark' : 'light');
+}
+const savedTheme = localStorage.getItem('edsa-theme');
+if (savedTheme === 'dark') {
+  darkMode = true;
+  document.documentElement.setAttribute('data-theme','dark');
+  document.getElementById('themeBtn').textContent = '☀️';
+}
+
+/* ─── LANGUAGE ─── */
+const i18n = {
+  pt: {
+    'nav.home':'Início','nav.about':'Sobre nós','nav.programs':'Programas',
+    'nav.library':'Biblioteca','nav.visit':'Visitar','nav.gallery':'Galeria',
+    'nav.videos':'Vídeos','nav.prayer':'Oração','nav.contact':'Contato','nav.donate':'Fazer uma oferta',
+    'hero.title':'Bem-vindos à EDSA','hero.sub':'É a presença de Deus que transforma.',
+    'hero.cta1':'Venha nos visitar','hero.cta2':'Entre em contato',
+    'about.label':'Nossa Igreja','about.title':'Sobre nossa Igreja',
+    'about.mission.title':'Missão','about.mission.text':'Levar todas as pessoas, de todas as nações, a reconhecer Jesus Cristo como o Salvador do mundo e prepará-las para viver uma nova vida, regenerada e transformada pelo Espírito Santo.',
+    'about.vision.title':'Visão','about.vision.text':'Apresentar Cristo em toda a sua força. Pregar o evangelho em todas as circunstâncias, implantar igrejas em todo o mundo.',
+    'about.baptism.title':'Batismo','about.baptism.text':'Cremos no batismo por imersão na água e no batismo do Espírito Santo.',
+    'about.weekmsg.title':'Mensagem da Semana','about.weekmsg.text':'Nesta nova semana, lembre-se que Deus nunca abandona aqueles que confiam Nele. Mesmo quando o caminho parece difícil, Ele guia seus passos com amor e sabedoria.',
+    'programs.label':'Comunidade','programs.title':'Nossos Programas','programs.sub':'Descubra os grupos de conexão, grandiosidade e serviço em nossa igreja.',
+    'prog.youth':'Jovens Devotos','prog.youth.text':'Um grupo de jovens fiéis à Palavra de Deus e às Escrituras, em busca de crescimento espiritual.',
+    'prog.evang':'Departamento de Evangelização','prog.evang.text':'Formar e equipar os crentes para difundir o Evangelho dentro e fora da Igreja.',
+    'prog.ladies':'Grupo de Damas','prog.ladies.text':'As damas da igreja reunidas e unidas pela sua voz para adorar o Senhor.',
+    'prog.sponsors':'Patrocinadores da Igreja','prog.sponsors.text':'Um grupo de pessoas recrutadas para financiar e sustentar a Igreja.',
+    'library.label':'Recursos','library.title':'Biblioteca EDSA','library.sub':'Livros e e-books para edificar sua fé e fortalecer seu ministério.',
+    'book1.title':'Como Resolver o Vício em Telas do Seu Filho','book1.desc':'Um guia prático e baseado em princípios bíblicos para ajudar pais a restaurar equilíbrio e conexão familiar no mundo digital.',
+    'book2.title':'5 Desafios de um Líder Cristão no Ministério','book2.desc':'Uma obra essencial para líderes que desejam crescer, perseverar e servir com excelência no ministério.',
+    'book.cta':'Adquirir e-Book','book.cta2':'Adquirir Livro',
+    'visit.label':'Venha nos visitar','visit.title':'Venha nos visitar','visit.sub':'Você é bem-vindo em todos os nossos cultos e atividades.',
+    'visit.hours':'Horários de Serviço','visit.location':'Nossa Localização',
+    'visit.h1':'Culto de Domingo manhã','visit.h2':'Escola Dominical','visit.h3':'Serviço de oração (Segunda)','visit.h4':'Estudo bíblico (Quarta)','visit.h5':'Véu de noite (Sexta)','visit.h6':'Grupo de jovens (Sábado)',
+    'gallery.label':'Momentos','gallery.title':'Galeria de Fotos','gallery.sub':'Momentos capturados no culto e nos serviços de adoração.','gallery.cta':'📷 Ver galeria completa',
+    'videos.label':'EDSA TV','videos.title':'Assista nossos vídeos','videos.sub':'Descubra o espírito de nossos serviços de culto.','videos.cta':'▶ Ver mais vídeos',
+    'prayer.label':'Oração','prayer.title':'Pedido de Oração','prayer.verse':'"Quando eu clamar, responde-me, Deus da minha justiça! Na angústia me dilataste; tem misericórdia de mim e ouve a minha oração." – Salmo 4:1','prayer.name':'Prenome','prayer.request':'Pedido de oração','prayer.submit':'Enviar pedido',
+    'contact.label':'Fale conosco','contact.title':'Entrar em Contato','contact.sub':'Adoraríamos ouvir você! Entre em contato com perguntas ou para saber mais sobre nossa igreja.','contact.name':'Nome','contact.msg':'Mensagem','contact.submit':'Enviar mensagem','contact.wa':'Entre em contato pelo WhatsApp',
+    'donate.label':'Apoie','donate.title':'Apoie nossa missão','donate.sub':'Você nos ajuda a cumprir nossa missão. Cada contribuição conta.','donate.details':'Detalhes de Pagamento','donate.scan':'Escaneie o QR Code para PIX','donate.note':'Abra seu app bancário e escaneie para finalizar.','donate.thanks':'Obrigado pela sua generosidade.',
+    'footer.links':'Ligações Rápidas','footer.follow':'Siga-nos','toast.sent':'Enviado com sucesso! ✓'
+  },
+  fr: {
+    'nav.home':'Accueil','nav.about':'À propos','nav.programs':'Programmes',
+    'nav.library':'Bibliothèque','nav.visit':'Visiter','nav.gallery':'Galerie',
+    'nav.videos':'Vidéos','nav.prayer':'Prière','nav.contact':'Contact','nav.donate':'Faire un don',
+    'hero.title':'Bienvenue à l\'EDSA','hero.sub':'C\'est la présence de Dieu qui transforme.',
+    'hero.cta1':'Venez nous rendre visite','hero.cta2':'Contactez-nous',
+    'about.label':'Notre Église','about.title':'À propos de notre Église',
+    'about.mission.title':'Mission','about.mission.text':'Amener toutes les personnes, de toutes les nations, à reconnaitre Jésus Christ comme le Sauveur du monde et les préparer pour vivre une nouvelle vie.',
+    'about.vision.title':'Vision','about.vision.text':'Présenter Christ dans toute sa puissance. Prêcher l\'évangile en toutes circonstances, planter des églises dans le monde entier.',
+    'about.baptism.title':'Baptême','about.baptism.text':'Nous croyons au baptême par immersion dans l\'eau et au baptême du Saint-Esprit.',
+    'about.weekmsg.title':'Message de la Semaine','about.weekmsg.text':'En cette nouvelle semaine, souvenez-vous que Dieu n\'abandonne jamais ceux qui mettent leur confiance en Lui.',
+    'programs.label':'Communauté','programs.title':'Nos Programmes','programs.sub':'Découvrez les groupes de connexion, de grandeur et de service dans notre église.',
+    'prog.youth':'Jeunes dévoués','prog.youth.text':'Un groupe de jeunes fidèles à la parole de Dieu et aux Écritures, en quête de croissance spirituelle.',
+    'prog.evang':'Département d\'Évangélisation','prog.evang.text':'Former et équiper les croyants pour diffuser l\'Évangile.',
+    'prog.ladies':'Groupe des Dames','prog.ladies.text':'Les dames de l\'église rassemblées et unies par leurs voix pour adorer le Seigneur.',
+    'prog.sponsors':'Parrains de l\'Église','prog.sponsors.text':'Un groupe de personnes recrutées pour financer et soutenir l\'Église.',
+    'library.label':'Ressources','library.title':'Bibliothèque EDSA','library.sub':'Livres et e-books pour édifier votre foi et renforcer votre ministère.',
+    'book1.title':'Comment Résoudre la Dépendance aux Écrans de votre Enfant','book1.desc':'Un guide pratique basé sur des principes bibliques pour aider les parents à restaurer l\'équilibre familial.',
+    'book2.title':'5 Défis d\'un Leader Chrétien dans le Ministère','book2.desc':'Une œuvre essentielle pour les leaders qui souhaitent grandir et servir avec excellence dans le ministère.',
+    'book.cta':'Acquérir l\'e-Book','book.cta2':'Acquérir le Livre',
+    'visit.label':'Venez nous visiter','visit.title':'Venez nous rendre visite','visit.sub':'Vous êtes les bienvenus à tous nos cultes et activités.',
+    'visit.hours':'Horaires de Service','visit.location':'Notre Localisation',
+    'visit.h1':'Culte du Dimanche matin','visit.h2':'École du Dimanche','visit.h3':'Service de prière (Lundi)','visit.h4':'Étude biblique (Mercredi)','visit.h5':'Veillée de nuit (Vendredi)','visit.h6':'Groupe de jeunes (Samedi)',
+    'gallery.label':'Moments','gallery.title':'Galerie Photos','gallery.sub':'Moments capturés lors des cultes et des services d\'adoration.','gallery.cta':'📷 Voir la galerie complète',
+    'videos.label':'EDSA TV','videos.title':'Regardez nos vidéos','videos.sub':'Découvrez l\'esprit de nos services de culte.','videos.cta':'▶ Voir plus de vidéos',
+    'prayer.label':'Prière','prayer.title':'Demande de prière','prayer.verse':'"Quand je crie, réponds-moi, Dieu de ma Justice! Aie pitié de moi, écoute ma prière!" – Psaume 4:1','prayer.name':'Prénom','prayer.request':'Demande de prière','prayer.submit':'Soumettre la demande',
+    'contact.label':'Contactez-nous','contact.title':'Entrer en contact','contact.sub':'Nous aimerions vous entendre! Contactez-nous pour toutes questions.','contact.name':'Prénom','contact.msg':'Message','contact.submit':'Envoyer le message','contact.wa':'Contactez-nous via WhatsApp',
+    'donate.label':'Soutenir','donate.title':'Soutenez notre mission','donate.sub':'Vous nous aidez à accomplir notre mission. Chaque contribution compte.','donate.details':'Détails de Paiement','donate.scan':'Scannez le QR Code pour PIX','donate.note':'Ouvrez votre app bancaire et scannez pour finaliser.','donate.thanks':'Merci pour votre générosité.',
+    'footer.links':'Liens Rapides','footer.follow':'Suivez-nous','toast.sent':'Envoyé avec succès! ✓'
+  },
+  en: {
+    'nav.home':'Home','nav.about':'About Us','nav.programs':'Programs',
+    'nav.library':'Library','nav.visit':'Visit','nav.gallery':'Gallery',
+    'nav.videos':'Videos','nav.prayer':'Prayer','nav.contact':'Contact','nav.donate':'Make a Donation',
+    'hero.title':'Welcome to EDSA','hero.sub':'It is God\'s presence that transforms.',
+    'hero.cta1':'Come visit us','hero.cta2':'Contact us',
+    'about.label':'Our Church','about.title':'About our Church',
+    'about.mission.title':'Mission','about.mission.text':'To bring all people, from all nations, to acknowledge Jesus Christ as the Savior of the world and prepare them to live a new life.',
+    'about.vision.title':'Vision','about.vision.text':'To present Christ in all his power. To preach the gospel in all circumstances, plant churches throughout the world.',
+    'about.baptism.title':'Baptism','about.baptism.text':'We believe in baptism by immersion in water and in the baptism of the Holy Spirit.',
+    'about.weekmsg.title':'Message of the Week','about.weekmsg.text':'In this new week, remember that God never abandons those who put their trust in Him. He guides your steps with love and wisdom.',
+    'programs.label':'Community','programs.title':'Our Programs','programs.sub':'Discover the connection, growth and service groups in our church.',
+    'prog.youth':'Devoted Youth','prog.youth.text':'A group of young people faithful to the Word of God, seeking spiritual growth.',
+    'prog.evang':'Evangelism Department','prog.evang.text':'Training and equipping believers to spread the Gospel.',
+    'prog.ladies':'Ladies Group','prog.ladies.text':'The ladies of the church gathered and united by their voices to worship the Lord.',
+    'prog.sponsors':'Church Sponsors','prog.sponsors.text':'A group of people recruited to finance and sustain the Church.',
+    'library.label':'Resources','library.title':'EDSA Library','library.sub':'Books and e-books to build your faith and strengthen your ministry.',
+    'book1.title':'How to Solve Your Child\'s Screen Addiction','book1.desc':'A practical guide based on biblical principles to help parents restore balance and family connection in the digital world.',
+    'book2.title':'5 Challenges of a Christian Leader in Ministry','book2.desc':'An essential work for leaders who want to grow and serve with excellence in ministry.',
+    'book.cta':'Get e-Book','book.cta2':'Get Book',
+    'visit.label':'Come visit us','visit.title':'Come visit us','visit.sub':'You are welcome at all our services and activities.',
+    'visit.hours':'Service Times','visit.location':'Our Location',
+    'visit.h1':'Sunday Morning Service','visit.h2':'Sunday School','visit.h3':'Prayer Service (Monday)','visit.h4':'Bible Study (Wednesday)','visit.h5':'Night Vigil (Friday)','visit.h6':'Youth Group (Saturday)',
+    'gallery.label':'Moments','gallery.title':'Photo Gallery','gallery.sub':'Moments captured during worship services.','gallery.cta':'📷 View full gallery',
+    'videos.label':'EDSA TV','videos.title':'Watch our videos','videos.sub':'Discover the spirit of our worship services.','videos.cta':'▶ See more videos',
+    'prayer.label':'Prayer','prayer.title':'Prayer Request','prayer.verse':'"When I call, answer me, O God of my righteousness! Be gracious to me and hear my prayer." – Psalm 4:1','prayer.name':'First Name','prayer.request':'Prayer request','prayer.submit':'Submit request',
+    'contact.label':'Get in touch','contact.title':'Contact Us','contact.sub':'We would love to hear from you! Contact us with any questions.','contact.name':'Name','contact.msg':'Message','contact.submit':'Send message','contact.wa':'Contact us on WhatsApp',
+    'donate.label':'Support','donate.title':'Support our mission','donate.sub':'You help us fulfill our mission. Every contribution counts.','donate.details':'Payment Details','donate.scan':'Scan QR Code for PIX','donate.note':'Open your banking app and scan to complete.','donate.thanks':'Thank you for your generosity.',
+    'footer.links':'Quick Links','footer.follow':'Follow us','toast.sent':'Sent successfully! ✓'
+  },
+  ht: {
+    'nav.home':'Akèy','nav.about':'Sou Nou','nav.programs':'Pwogram',
+    'nav.library':'Bibliyotèk','nav.visit':'Vizite','nav.gallery':'Galri',
+    'nav.videos':'Videyo','nav.prayer':'Lapriyè','nav.contact':'Kontakte','nav.donate':'Fè yon don',
+    'hero.title':'Byenveni nan EDSA','hero.sub':'Se prezans Bondye ki transforme.',
+    'hero.cta1':'Vini vizite nou','hero.cta2':'Kontakte nou',
+    'about.label':'Legliz Nou','about.title':'Sou Legliz Nou',
+    'about.mission.title':'Misyon','about.mission.text':'Mennen tout moun, nan tout nasyon, rekonèt Jezi Kris kòm Sovè mond lan ak prepare yo pou viv yon lavi nouvèl.',
+    'about.vision.title':'Vizyon','about.vision.text':'Prezante Kris nan tout fòs li. Preche levanjil nan tout sikonstans, plante legliz atravè lemond.',
+    'about.baptism.title':'Batèm','about.baptism.text':'Nou kwè nan batèm pa plonjman nan dlo ak batèm Sentespri.',
+    'about.weekmsg.title':'Mesaj Semèn Nan','about.weekmsg.text':'Nan semèn nouvo sa a, sonje ke Bondye pa janm abandone moun ki mete konfyans yo nan Li.',
+    'programs.label':'Kominote','programs.title':'Pwogram Nou','programs.sub':'Dekouvri gwoup koneksyon, grann, ak sèvis nan legliz nou.',
+    'prog.youth':'Jèn Devwe','prog.youth.text':'Yon gwoup jèn fidèl ak Pawòl Bondye, k ap chèche kwasans espirityèl.',
+    'prog.evang':'Depatman Evangelizasyon','prog.evang.text':'Fòme epi ekipe kwayan yo pou gaye Levanjil la.',
+    'prog.ladies':'Gwoup Dam','prog.ladies.text':'Dam legliz yo rasanble epi ini pa vwa yo pou adore Senyè.',
+    'prog.sponsors':'Patwon Legliz','prog.sponsors.text':'Yon gwoup moun ki rekrute pou finanse ak sipòte Legliz.',
+    'library.label':'Resous','library.title':'Bibliyotèk EDSA','library.sub':'Liv ak e-book pou bati lafwa ou ak ranfòse ministè ou.',
+    'book1.title':'Kijan pou Rezoud Depandans Ekran Pitit Ou','book1.desc':'Yon gid pratik ki baze sou prensip biblik pou ede paran restore balans ak koneksyon fanmi.',
+    'book2.title':'5 Defi yon Lidè Kretyen nan Ministè','book2.desc':'Yon travay esansyèl pou lidè ki vle grandi ak sèvi ak ekselans nan ministè.',
+    'book.cta':'Achte e-Book','book.cta2':'Achte Liv',
+    'visit.label':'Vini vizite','visit.title':'Vini Vizite Nou','visit.sub':'Ou byenveni nan tout sèvis ak aktivite nou yo.',
+    'visit.hours':'Orè Sèvis','visit.location':'Kote Nou Ye',
+    'visit.h1':'Sèvis Dimanch maten','visit.h2':'Lekòl Dimanch','visit.h3':'Sèvis lapriyè (Lendi)','visit.h4':'Etid biblik (Mèkredi)','visit.h5':'Veye lannuit (Vandredi)','visit.h6':'Gwoup jèn (Samdi)',
+    'gallery.label':'Moman','gallery.title':'Galri Foto','gallery.sub':'Moman kaptire pandan sèvis adorasyon.','gallery.cta':'📷 Wè galri konplè',
+    'videos.label':'EDSA TV','videos.title':'Gade videyo nou','videos.sub':'Dekouvri lespri sèvis adorasyon nou yo.','videos.cta':'▶ Wè plis videyo',
+    'prayer.label':'Lapriyè','prayer.title':'Demann Lapriyè','prayer.verse':'"Lè m rele, repon mwen, Bondye jistis mwen! Gen pitye pou mwen, tande lapriyè mwen!" – Sòm 4:1','prayer.name':'Prenon','prayer.request':'Demann lapriyè','prayer.submit':'Voye demann',
+    'contact.label':'Kontakte nou','contact.title':'Kontakte Nou','contact.sub':'Nou ta renmen tande ou! Kontakte nou pou nenpòt kesyon.','contact.name':'Non','contact.msg':'Mesaj','contact.submit':'Voye mesaj','contact.wa':'Kontakte nou sou WhatsApp',
+    'donate.label':'Sipòte','donate.title':'Sipòte misyon nou','donate.sub':'Ou ede nou akonpli misyon nou. Chak kontribisyon konte.','donate.details':'Detay Peman','donate.scan':'Skane QR Code pou PIX','donate.note':'Ouvri aplikasyon bank ou epi skane pou finalize.','donate.thanks':'Mèsi pou jenewozite ou.',
+    'footer.links':'Lyen Rapid','footer.follow':'Swiv Nou','toast.sent':'Voye avèk siksè! ✓'
+  }
+};
+
+const langMeta = {
+  pt:{flag:'🇧🇷',code:'PT'}, fr:{flag:'🇫🇷',code:'FR'},
+  en:{flag:'🇺🇸',code:'EN'}, ht:{flag:'🇭🇹',code:'HT'}
+};
+let currentLang = localStorage.getItem('edsa-lang') || 'pt';
+
+function applyLang(lang) {
+  const dict = i18n[lang] || i18n.pt;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  const meta = langMeta[lang];
+  document.getElementById('langFlag').textContent = meta.flag;
+  document.getElementById('langCode').textContent = meta.code;
+  document.querySelectorAll('.lang-option').forEach(o => {
+    o.classList.toggle('active', o.onclick && o.onclick.toString().includes(`'${lang}'`));
+  });
+  document.documentElement.lang = lang;
+  localStorage.setItem('edsa-lang', lang);
+  currentLang = lang;
+}
+function setLang(lang) { applyLang(lang); document.getElementById('langDropdown').classList.remove('open'); }
+function toggleLang() { document.getElementById('langDropdown').classList.toggle('open'); }
+applyLang(currentLang);
+document.addEventListener('click', e => {
+  if (!document.getElementById('langPicker').contains(e.target))
+    document.getElementById('langDropdown').classList.remove('open');
+});
+
+/* ─── DRAWER ─── */
+function toggleDrawer() {
+  const d = document.getElementById('drawer');
+  const h = document.getElementById('hamburger');
+  d.classList.toggle('open'); h.classList.toggle('open');
+  document.body.style.overflow = d.classList.contains('open') ? 'hidden' : '';
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ─── SCROLL REVEAL ─── */
+function initReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold:0.12 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+if (!('IntersectionObserver' in window)) {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+}
+
+/* ─── TOAST ─── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── FORMS ─── */
+function submitForm(type) {
+  const dict = i18n[currentLang] || i18n.pt;
+  if (type === 'prayer') {
+    const name = document.getElementById('prayerName').value.trim();
+    const msg = document.getElementById('prayerMsg').value.trim();
+    if (!name || !msg) return alert('Preencha todos os campos.');
+    document.getElementById('prayerName').value = '';
+    document.getElementById('prayerMsg').value = '';
+  } else {
+    const name = document.getElementById('contactName').value.trim();
+    const msg = document.getElementById('contactMsg').value.trim();
+    if (!name || !msg) return alert('Preencha todos os campos.');
+    document.getElementById('contactName').value = '';
+    document.getElementById('contactMsg').value = '';
+  }
+  showToast(dict['toast.sent'] || 'Enviado com sucesso! ✓');
+}
+
+/* ═══════════════════════════════════════
+   GALERIA – preview (4 fotos)
+   A galeria completa fica em galeria.html
+═══════════════════════════════════════ */
+
+// Lê foto/lista.json e monta as 4 primeiras fotos como preview
+(async () => {
+  try {
+    const res = await fetch('foto/lista.json');
+    if (!res.ok) throw new Error();
+    const lista = await res.json();
+    const container = document.getElementById('galleryPreview');
+    container.innerHTML = '';
+    const preview = lista.slice(0, 4);
+    preview.forEach((nome, idx) => {
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = `
+        <img src="foto/${nome}" alt="Foto ${idx+1}" loading="lazy">
+        <div class="gallery-item-overlay">
+          <span class="gallery-overlay-icon">🔍</span>
+        </div>`;
+      // Clique abre galeria.html na foto certa
+      item.onclick = () => window.open(`galeria.html?foto=${idx}`, '_blank');
+      container.appendChild(item);
+    });
+  } catch(e) {
+    // Sem lista.json → mostra 4 placeholders
+    const container = document.getElementById('galleryPreview');
+    container.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const div = document.createElement('div');
+      div.className = 'gallery-item';
+      div.innerHTML = `<div class="gallery-placeholder">📷 Foto ${i+1}</div>`;
+      container.appendChild(div);
+    }
+  }
+})();
+</script>
+</body>
+</html>
